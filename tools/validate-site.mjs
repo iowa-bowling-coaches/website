@@ -35,6 +35,12 @@ for (const file of htmlFiles) {
   if (!html.includes('<title>')) errors.push(`Missing title: ${path.relative(root, file)}`);
   if (!html.includes('name="description"')) errors.push(`Missing description: ${path.relative(root, file)}`);
   if (html.includes('www.iowabowlingcoaches.org/wp-content/uploads/')) errors.push(`Live WordPress asset URL remains: ${path.relative(root, file)}`);
+  if (path.relative(root, file) === path.join('history', 'index.html')) {
+    const links = [...html.matchAll(/<a\s[^>]*\bhref="([^"]+)"/g)].map(match => match[1]);
+    if (links.some(url => !/^(#|\/(?!\/))/.test(url))) errors.push('History links must stay on the site.');
+    if (new Set(links.filter(url => url.startsWith('/history/archive/'))).size !== 11) errors.push('Expected 11 distinct History archive destinations.');
+    if (links.filter(url => url.endsWith('.pdf')).length !== 7) errors.push('Expected all seven original History PDFs.');
+  }
   for (const match of html.matchAll(/(?:href|src)="(\/[^"]+)"/g)) {
     const url = match[1].split(/[?#]/)[0];
     if (url === '/' || url.startsWith('//')) continue;

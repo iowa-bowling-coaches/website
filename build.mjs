@@ -1,5 +1,6 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { historyArchive } from './src/data/history-archive.mjs';
 
 const root = process.cwd();
 const out = path.join(root, 'dist');
@@ -137,23 +138,23 @@ const contentPage = ({ source, current, canonical, description, intro, extraClas
 const awards = contentPage({ source: awardsPage, current: 'awards', canonical: '/awards/', description: 'Iowa high school bowling All-State, All-District, and Academic All-State awards.', intro: 'All-State, All-District, and Academic All-State recognition by season.', extraClass: 'awards-content' });
 const historySources = {
   '2025-26': [
-    ['2026 boys’ state tournament results (IHSAA)', 'https://www.iahsaa.org/2026-bowling/'],
-    ['2026 girls’ state tournament results and lane assignments (IGHSAU)', 'https://ighsau.org/2026-bowling-tournament-central'],
+    ['2026 boys’ state tournament results (IHSAA)', '/history/archive/2026-boys-results/'],
+    ['2026 girls’ state tournament results and lane assignments (IGHSAU)', '/history/archive/2026-girls-results/'],
   ],
   '2024-25': [
-    ['2025 state tournament results, qualifiers, and lane assignments (IHSAA)', 'https://www.iahsaa.org/2025-bowling/'],
-    ['2025 girls’ state tournament results and qualifying information (IGHSAU)', 'https://ighsau.org/2025-bowling-tournament-central'],
+    ['2025 state tournament results, qualifiers, and lane assignments (IHSAA)', '/history/archive/2025-results/'],
+    ['2025 girls’ state tournament results and qualifying information (IGHSAU)', '/history/archive/2025-girls-results/'],
   ],
   '2023-24': [
-    ['2024 state tournament results and lane assignments (IHSAA)', 'https://www.iahsaa.org/2024-bowling/'],
-    ['2024 state tournament information packet (IHSAA PDF)', 'https://www.iahsaa.org/wp-content/uploads/2024/02/2024-STATE-BOWLING-CHAMPIONSHIPS-INFO.pdf'],
+    ['2024 state tournament results and lane assignments (IHSAA)', '/history/archive/2024-results/'],
+    ['2024 state tournament information packet (IHSAA PDF)', '/history/archive/2024-meet-packet/'],
   ],
   '2022-23': [
-    ['2023 state tournament results (IHSAA)', 'https://www.iahsaa.org/resources/web-archives/2023-bowling/'],
-    ['2023 state tournament lane assignments and information packet (IHSAA PDF)', 'https://www.iahsaa.org/wp-content/uploads/2023/02/2023_IHSAA_Bowling_State_Information_Public.pdf'],
+    ['2023 state tournament results (IHSAA)', '/history/archive/2023-results/'],
+    ['2023 state tournament lane assignments and information packet (IHSAA PDF)', '/history/archive/2023-meet-packet/'],
   ],
   '2020-21': [
-    ['2021 state tournament results, qualifiers, and lane assignments (IHSAA)', 'https://www.iahsaa.org/resources/web-archives/2021-bowling/'],
+    ['2021 state tournament results, qualifiers, and lane assignments (IHSAA)', '/history/archive/2021-results/'],
   ],
 };
 const archiveLinks = links => `<ul>${links.map(([label, url]) => `<li><a href="${escapeHtml(url)}">${escapeHtml(label)}</a></li>`).join('')}</ul>`;
@@ -164,10 +165,28 @@ for (const [season, sources] of Object.entries(historySources)) {
   historyContent = historyContent.replace(headingEnd, `${headingEnd}\n${archiveLinks(sources)}`);
 }
 historyContent += `<h2>More bowling history</h2>${archiveLinks([
-  ['2026 IHSAA Bowling Record Book (PDF, includes Bowling Proprietors champions from 1970–2009)', 'https://www.iahsaa.org/wp-content/uploads/2026/08/2026-Bowling-RB-8.28.pdf'],
-  ['How Iowa’s bowling coaches organized in 2008 (Iowa Girls Coaches Association)', 'https://www.iagca.org/history-of-the-igca'],
+  ['2026 IHSAA Bowling Record Book (PDF, includes Bowling Proprietors champions from 1970–2009)', '/history/archive/bowling-record-book/'],
+  ['How Iowa’s bowling coaches organized in 2008 (Iowa Girls Coaches Association)', '/history/archive/bowling-coaches-2008/'],
 ])}`;
 const history = contentPage({ source: { ...historyPage, content: historyContent }, current: 'history', canonical: '/history/', description: 'Iowa high school bowling history, including state tournament programs, official results, and meet packets.', intro: 'Souvenir programs, official results, and state meet documents, organized by season.', extraClass: 'history-content' });
+const archivePages = Object.entries(historyArchive).map(([slug, record]) => {
+  const route = `/history/archive/${slug}/`;
+  const tables = (record.tables ?? []).map(({ title, columns, rows }) => `<h2>${escapeHtml(title)}</h2>
+    <table aria-label="${escapeHtml(title)}" style="width:100%;border-spacing:.45em;text-align:left;overflow-wrap:anywhere">
+      <thead><tr>${columns.map(column => `<th scope="col">${escapeHtml(column)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(([first, ...rest]) => `<tr><th scope="row">${escapeHtml(first)}</th>${rest.map(value => `<td>${escapeHtml(value)}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table>`).join('');
+  return [`${route.slice(1)}index.html`, page({
+    title: record.title, description: record.intro, current: 'history', canonical: route,
+    content: `<article class="article-shell">
+      <a class="back-link" href="/history/">← Back to History</a>
+      <h1>${escapeHtml(record.title)}</h1>
+      <div class="article-body"><p>${escapeHtml(record.intro)}</p>${tables}
+      ${(record.notes ?? []).map(note => `<p>${escapeHtml(note)}</p>`).join('')}
+      <p><small>Source: ${escapeHtml(record.source)}</small></p></div>
+    </article>`,
+  })];
+});
 const links = page({
   title: 'Links', current: 'links', canonical: '/links/',
   description: 'Official Iowa high school bowling organizations and resources.',
@@ -198,6 +217,7 @@ const routes = [
   ['index.html', home],
   ['awards/index.html', awards],
   ['history/index.html', history],
+  ...archivePages,
   ['links/index.html', links],
   ['hall-of-fame/index.html', hall],
   ['history/thank-you/index.html', page({
