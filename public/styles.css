@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Franklin:wght@700;800&display=swap');
-
 :root {
   --navy: #10254a;
   --navy-deep: #08172f;
@@ -87,8 +85,20 @@ main { min-height: 65vh; }
 .content-shell ul { margin: 0; padding: 0; list-style: none; }
 .content-shell li { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .content-shell li a { font-weight: 700; }
-.history-content > p strong { display: block; margin-top: 38px; padding-bottom: 10px; border-bottom: 2px solid var(--gold); color: var(--navy); font: 800 25px/1.2 'Libre Franklin', sans-serif; }
-.history-content > p:first-child strong { margin-top: 0; }
+.archive-index { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-bottom: 16px; margin-bottom: 30px; border-bottom: 1px solid var(--line); }
+.archive-index a { font-weight: 700; }
+.archive-section + .archive-section { margin-top: 52px; }
+.archive-section h2 { scroll-margin-top: 24px; }
+.archive-section h3 { color: var(--navy); margin-bottom: 0; }
+.archive-section h3 + p { margin-top: 4px; }
+.archive-programs li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 18px; }
+.archive-programs li span { min-width: 75px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.archive-table { width: 100%; border-collapse: collapse; font-size: clamp(.85rem, 2.3vw, 1rem); margin-top: 26px; }
+.archive-table caption { text-align: left; font-weight: 800; color: var(--navy); padding-bottom: 6px; }
+.archive-table th, .archive-table td { padding: 7px clamp(3px, 1.4vw, 12px); text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.archive-table thead { background-color: var(--cream); color: var(--navy); }
+.archive-table tbody tr:nth-child(even) { background-color: var(--cream); }
+.archive-source { font-size: .9rem; color: var(--muted); margin: 8px 0 0; }
 .link-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
 .link-cards a { min-height: 230px; padding: 35px; border: 1px solid var(--line); background: white; color: var(--ink); text-decoration: none; box-shadow: 0 8px 30px rgba(8,23,47,.06); }
 .link-cards a:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
