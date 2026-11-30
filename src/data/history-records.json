@@ -1,0 +1,55 @@
+{
+  "programs": [
+    [2022, "State Tournament Program", "2026/08/2022_State_Bowling_Program.pdf"],
+    [2020, "State Qualifier Letter", "2026/07/State-Qualifier-Letter-2020.pdf"],
+    [2019, "State Tournament Program", "2026/07/2019_State_Bowling_Program.pdf"],
+    [2018, "State Tournament Program", "2026/07/StateTournament2018_straightened.pdf"],
+    [2013, "State Tournament Program", "2026/07/StateTournament2013.pdf"],
+    [2011, "State Tournament Program", "2026/07/2011_State_Bowling_Program.pdf"],
+    [2005, "State Tournament Program", "2026/07/StateProgram2005.pdf"]
+  ],
+  "boysChampions": [
+    [2026, "West Delaware", "Denison-Schleswig", "Waukee"],
+    [2025, "Vinton-Shellsburg", "Lewis Central", "Muscatine"],
+    [2024, "Maquoketa", "Clinton", "Waterloo West"],
+    [2023, "Maquoketa", "Fort Dodge", "Waterloo West"],
+    [2022, "Shenandoah", "Denison-Schleswig", "Waukee"],
+    [2021, "Louisa-Muscatine", "Clinton", "Marshalltown"],
+    [2020, "Camanche", "Fort Dodge", "Waterloo West"],
+    [2019, "Red Oak", "Council Bluffs Thomas Jefferson", "Davenport North"],
+    [2018, "West Delaware", "Western Dubuque", "Southeast Polk"],
+    [2017, "West Delaware", "Urbandale", "Dubuque Hempstead"],
+    [2016, "Vinton-Shellsburg", "Urbandale", "Cedar Falls"],
+    [2015, "Camanche", "Fort Dodge", "Marshalltown"],
+    [2014, "Waverly-Shell Rock", "Davenport North", "—"],
+    [2013, "Dubuque Wahlert", "Davenport North", "—"],
+    [2012, "Western Dubuque", "Dubuque Hempstead", "—"],
+    [2011, "Western Dubuque", "Davenport North", "—"],
+    [2010, "Dubuque Wahlert", "Clinton", "—"]
+  ],
+  "girlsFinals": [
+    [2026, "1A", "Louisa-Muscatine", "Davis County", "3–2"],
+    [2026, "2A", "Decorah", "Clinton", "3–1"],
+    [2026, "3A", "Des Moines Lincoln", "Ottumwa", "3–1"],
+    [2025, "1A", "Camanche", "Louisa-Muscatine", "3–1"],
+    [2025, "2A", "Keokuk", "Le Mars", "3–2"],
+    [2025, "3A", "Cedar Rapids Kennedy", "Des Moines Lincoln", "3–1"]
+  ],
+  "meetNotes": [
+    [2024, "February 19–21", "Cadillac XBC, Waterloo", "Both team and individual events used the same venue. The team schedule went 3A, 1A, then 2A. The individual schedule went 2A, 3A, then 1A."],
+    [2023, "February", "Cadillac XBC and Maple Lanes, Waterloo", "The events were split between venues: team competition at Cadillac XBC and individual competition at Maple Lanes. The tournament packet listed lane assignments by class."]
+  ],
+  "proprietorsChampions": [
+    [2006, "1A", "Oelwein", "2,995"],
+    [2006, "2A", "Muscatine", "3,163"],
+    [2005, "1A", "Louisa-Muscatine", "3,049"],
+    [2005, "2A", "Des Moines Lincoln", "3,246"],
+    [1998, "1A", "Nevada", "3,011"],
+    [1998, "2A", "Cedar Rapids Jefferson", "3,289"],
+    [1983, "1A", "Kee (Lansing)", "2,580"],
+    [1983, "2A", "Spencer", "2,580"],
+    [1972, "Not listed", "Oskaloosa", "2,793"],
+    [1971, "Not listed", "Council Bluffs Thomas Jefferson", "2,842"],
+    [1970, "Not listed", "Keokuk", "2,629"]
+  ]
+}
