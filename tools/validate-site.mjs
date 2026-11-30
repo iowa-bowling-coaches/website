@@ -35,17 +35,6 @@ for (const file of htmlFiles) {
   if (!html.includes('<title>')) errors.push(`Missing title: ${path.relative(root, file)}`);
   if (!html.includes('name="description"')) errors.push(`Missing description: ${path.relative(root, file)}`);
   if (html.includes('www.iowabowlingcoaches.org/wp-content/uploads/')) errors.push(`Live WordPress asset URL remains: ${path.relative(root, file)}`);
-  if (path.relative(root, file) === path.join('history', 'index.html')) {
-    const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
-    for (const [, url] of html.matchAll(/<a\s[^>]*\bhref="([^"]+)"/g)) {
-      if (url.startsWith('#') && ids.has(url.slice(1))) continue;
-      if (url.startsWith('/') && !url.startsWith('//')) continue;
-      errors.push(`History has an outbound link or missing section: ${url}`);
-    }
-    if (!/<li><span>2021–22<\/span><a href="[^"]+2022_State_Bowling_Program\.pdf"/.test(html)) {
-      errors.push('The 2022 state program must be listed in the 2021–22 season.');
-    }
-  }
   for (const match of html.matchAll(/(?:href|src)="(\/[^"]+)"/g)) {
     const url = match[1].split(/[?#]/)[0];
     if (url === '/' || url.startsWith('//')) continue;

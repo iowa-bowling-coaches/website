@@ -5,7 +5,6 @@ const root = process.cwd();
 const out = path.join(root, 'dist');
 const origin = 'https://www.iowabowlingcoaches.org';
 const data = JSON.parse(await readFile(path.join(root, 'src', 'data', 'wordpress-content.json'), 'utf8'));
-const historyRecords = JSON.parse(await readFile(path.join(root, 'src', 'data', 'history-records.json'), 'utf8'));
 
 const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -65,8 +64,7 @@ const page = ({ title, description, current, content, canonical = '/', bodyClass
   <meta name="theme-color" content="#10254a">
   <link rel="canonical" href="${origin}${canonical}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  ${current === 'history' ? '' : '<link rel="stylesheet" href="/fonts.css">'}
-  <link rel="stylesheet" href="/styles.css?v=20261129-1">
+  <link rel="stylesheet" href="/styles.css?v=20261126-1">
   <title>${escapeHtml(title)} | Iowa Bowling Coaches Association</title>
 </head><body class="${bodyClass}">
 ${header(current)}
@@ -137,49 +135,39 @@ const contentPage = ({ source, current, canonical, description, intro, extraClas
 });
 
 const awards = contentPage({ source: awardsPage, current: 'awards', canonical: '/awards/', description: 'Iowa high school bowling All-State, All-District, and Academic All-State awards.', intro: 'All-State, All-District, and Academic All-State recognition by season.', extraClass: 'awards-content' });
-const archiveTable = (caption, headings, rows) => `<table class="archive-table">
-  <caption>${escapeHtml(caption)}</caption>
-  <thead><tr>${headings.map(heading => `<th scope="col">${escapeHtml(heading)}</th>`).join('')}</tr></thead>
-  <tbody>${rows.map(([year, ...cells]) => `<tr><th scope="row">${escapeHtml(year)}</th>${cells.map(cell => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-const seasonOf = year => `${year - 1}–${String(year).slice(-2)}`;
-const historyContent = `
-  <nav class="archive-index" aria-label="History sections">
-    <a href="#programs">Programs and documents</a>
-    <a href="#state-champions">State champions</a>
-    <a href="#meet-notes">Tournament notes</a>
-    <a href="#early-history">Early history</a>
-  </nav>
-  <section class="archive-section" aria-labelledby="programs">
-    <h2 id="programs">Programs and documents</h2>
-    <p>Original scans from the association’s collection, listed by school year.</p>
-    <ul class="archive-programs">${historyRecords.programs.map(([year, name, file]) => `<li><span>${seasonOf(year)}</span><a href="/wp-content/uploads/${escapeHtml(file)}">${year} ${escapeHtml(name)} (PDF)</a></li>`).join('')}</ul>
-  </section>
-  <section class="archive-section" aria-labelledby="state-champions">
-    <h2 id="state-champions">State champions</h2>
-    ${archiveTable('Boys’ team champions, 2010–2026', ['Year', 'Class 1A', 'Class 2A', 'Class 3A'], historyRecords.boysChampions)}
-    <p class="archive-source">Source: IHSAA Bowling Record Book, 2026 edition. Class 3A began in 2015.</p>
-    ${archiveTable('Girls’ team championship matches, 2025–2026', ['Year', 'Class', 'Champion', 'Runner-up', 'Final'], historyRecords.girlsFinals)}
-    <p class="archive-source">Source: Iowa Girls High School Athletic Union final brackets. Scores show games won in the championship match.</p>
-  </section>
-  <section class="archive-section" aria-labelledby="meet-notes">
-    <h2 id="meet-notes">State tournament notes</h2>
-    <p>Meet details from the IHSAA tournament information packets. These are summaries, not souvenir programs.</p>
-    ${historyRecords.meetNotes.map(([year, dates, venue, notes]) => `<h3>${year} state tournament</h3><p><strong>${escapeHtml(dates)} · ${escapeHtml(venue)}</strong><br>${escapeHtml(notes)}</p>`).join('')}
-  </section>
-  <section class="archive-section" aria-labelledby="early-history">
-    <h2 id="early-history">Early Iowa high school bowling</h2>
-    <p>The Iowa Association of Bowling Proprietors ran invitational state meets before the IHSAA began sanctioning boys’ bowling in 2010. The earliest meet in the IHSAA record book was held at Crown Bowl in Oskaloosa in 1970.</p>
-    <p>The first IGHSAU girls’ state meet took place at Plaza Lanes in Des Moines in 2007. Red Oak and Ottumwa took the 1A and 2A team titles, respectively. Tracy Mellott and Amanda Steinke won the first individual titles in those classes.</p>
-    <p>In 2008, after Urbandale coach Chuckie Geilenfeld spoke with Iowa Girls Coaches Association executive secretary Mark Tiby, the association brought girls’ and boys’ bowling coaches into its membership. Waterloo coach Bob Kunkle served as its first bowling chair.</p>
-    ${archiveTable('Selected Bowling Proprietors team champions, 1970–2006', ['Year', 'Class', 'Champion', 'Score'], historyRecords.proprietorsChampions)}
-    <p class="archive-source">Sources: IHSAA Bowling Record Book, IGHSAU bowling history, and Iowa Girls Coaches Association history. Invitational records are incomplete.</p>
-  </section>
-  <section class="archive-section" aria-labelledby="contribute">
-    <h2 id="contribute">Help fill the gaps</h2>
-    <p>We’re still looking for original programs, photos, and results, especially from the Bowling Proprietors era.</p>
-    <a class="text-link" href="${postPath(historyAppeal)}">See what’s missing and share a contribution <span aria-hidden="true">→</span></a>
-  </section>`;
-const history = contentPage({ source: { ...historyPage, content: historyContent }, current: 'history', canonical: '/history/', description: 'Iowa high school bowling history, with original program scans, state champions, and meet notes.', intro: 'Browse state tournament programs, championship results, and the early history of high school bowling in Iowa.', extraClass: 'history-content' });
+const historySources = {
+  '2025-26': [
+    ['2026 boys’ state tournament results (IHSAA)', 'https://www.iahsaa.org/2026-bowling/'],
+    ['2026 girls’ state tournament results and lane assignments (IGHSAU)', 'https://ighsau.org/2026-bowling-tournament-central'],
+  ],
+  '2024-25': [
+    ['2025 state tournament results, qualifiers, and lane assignments (IHSAA)', 'https://www.iahsaa.org/2025-bowling/'],
+    ['2025 girls’ state tournament results and qualifying information (IGHSAU)', 'https://ighsau.org/2025-bowling-tournament-central'],
+  ],
+  '2023-24': [
+    ['2024 state tournament results and lane assignments (IHSAA)', 'https://www.iahsaa.org/2024-bowling/'],
+    ['2024 state tournament information packet (IHSAA PDF)', 'https://www.iahsaa.org/wp-content/uploads/2024/02/2024-STATE-BOWLING-CHAMPIONSHIPS-INFO.pdf'],
+  ],
+  '2022-23': [
+    ['2023 state tournament results (IHSAA)', 'https://www.iahsaa.org/resources/web-archives/2023-bowling/'],
+    ['2023 state tournament lane assignments and information packet (IHSAA PDF)', 'https://www.iahsaa.org/wp-content/uploads/2023/02/2023_IHSAA_Bowling_State_Information_Public.pdf'],
+  ],
+  '2020-21': [
+    ['2021 state tournament results, qualifiers, and lane assignments (IHSAA)', 'https://www.iahsaa.org/resources/web-archives/2021-bowling/'],
+  ],
+};
+const archiveLinks = links => `<ul>${links.map(([label, url]) => `<li><a href="${escapeHtml(url)}">${escapeHtml(label)}</a></li>`).join('')}</ul>`;
+let historyContent = historyPage.content;
+for (const [season, sources] of Object.entries(historySources)) {
+  const headingEnd = `<strong>${season}</strong></p>`;
+  if (historyContent.split(headingEnd).length !== 2) throw new Error(`Expected one History heading for ${season}.`);
+  historyContent = historyContent.replace(headingEnd, `${headingEnd}\n${archiveLinks(sources)}`);
+}
+historyContent += `<h2>More bowling history</h2>${archiveLinks([
+  ['2026 IHSAA Bowling Record Book (PDF, includes Bowling Proprietors champions from 1970–2009)', 'https://www.iahsaa.org/wp-content/uploads/2026/08/2026-Bowling-RB-8.28.pdf'],
+  ['How Iowa’s bowling coaches organized in 2008 (Iowa Girls Coaches Association)', 'https://www.iagca.org/history-of-the-igca'],
+])}`;
+const history = contentPage({ source: { ...historyPage, content: historyContent }, current: 'history', canonical: '/history/', description: 'Iowa high school bowling history, including state tournament programs, official results, and meet packets.', intro: 'Souvenir programs, official results, and state meet documents, organized by season.', extraClass: 'history-content' });
 const links = page({
   title: 'Links', current: 'links', canonical: '/links/',
   description: 'Official Iowa high school bowling organizations and resources.',
